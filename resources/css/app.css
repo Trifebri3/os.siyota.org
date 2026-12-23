@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+@theme {
+    --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --color-brand: #144D29;
+    --color-brand-hover: #0F3B1F;
+    --color-brand-bright: #1B7A43;
+    --color-sage: #6B8E78;
+    --color-sage-soft: #E9F5EE;
+    --color-canvas: #F5F8F6;
+}
+
+@keyframes pageFadeUp {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        -webkit-tap-highlight-color: transparent;
+        overflow-x: clip;
+    }
+
+    body {
+        font-family: var(--font-sans);
+        background-color: var(--color-canvas);
+        color: #111827;
+        overflow-x: clip;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    main > div {
+        animation: pageFadeUp 180ms ease-out;
+    }
+
+    /* Prevent iOS Safari zoom on focus for small inputs */
+    @media (max-width: 640px) {
+        input,
+        select,
+        textarea {
+            font-size: 16px !important;
+        }
+    }
+}
+
+.smooth-card {
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 180ms ease;
+}
+
+.smooth-card:hover {
+    box-shadow: 0 8px 24px rgba(20, 77, 41, 0.07);
+}
+
+.safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
