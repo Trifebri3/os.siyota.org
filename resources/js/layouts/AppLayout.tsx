@@ -329,12 +329,15 @@ export function AppLayout({
 
                 <div className="relative z-10 flex h-16 items-center justify-between border-b border-white/10 px-5">
                     <Link href="/dashboard" className="flex items-center gap-2.5 min-w-0">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15 border border-white/20">
-                            <Leaf className="h-5 w-5 text-emerald-300" />
-                        </div>
+                        <img
+                            src="/logo.png"
+                            alt="Yota Adiwidya Center"
+                            className="h-9 w-auto max-w-[110px] object-contain brightness-0 invert shrink-0"
+                        />
+                        <div className="h-7 w-px bg-white/25 shrink-0" />
                         <div className="min-w-0">
-                            <p className="truncate text-base font-bold leading-none text-white">Impact</p>
-                            <p className="truncate text-[10px] text-emerald-200/80 mt-0.5">Project &amp; Social Action OS</p>
+                            <p className="truncate text-base font-extrabold tracking-wider leading-none text-white">OS</p>
+                            <p className="truncate text-[10px] text-emerald-200/85 mt-0.5">Project &amp; Action OS</p>
                         </div>
                     </Link>
                 </div>
