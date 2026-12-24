@@ -314,26 +314,43 @@ export function AppLayout({
 
     return (
         <div className="min-h-screen bg-[#F5F8F6] text-[#111827] flex flex-col lg:flex-row">
-            {/* Desktop Sidebar */}
-            <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 lg:left-0 z-30 border-r border-emerald-950/[0.06] bg-white">
-                <div className="flex h-16 items-center justify-between border-b border-gray-100 px-5">
+            {/* Desktop Sidebar — Impact Project & Social Action OS (Deep Forest Green) */}
+            <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 lg:left-0 z-30 bg-[#0D381E] text-white overflow-hidden">
+                {/* Botanical Mountain & Leaf Silhouette */}
+                <svg
+                    viewBox="0 0 260 220"
+                    className="pointer-events-none absolute bottom-0 left-0 w-full h-44 text-[#1A5A34]/45"
+                    fill="currentColor"
+                    preserveAspectRatio="none"
+                >
+                    <path d="M0 220 L75 110 L145 165 L220 85 L260 135 L260 220 Z" />
+                    <path d="M0 220 L110 140 L185 185 L260 120 L260 220 Z" opacity="0.6" />
+                </svg>
+
+                <div className="relative z-10 flex h-16 items-center justify-between border-b border-white/10 px-5">
                     <Link href="/dashboard" className="flex items-center gap-2.5 min-w-0">
-                        <BrandLogo variant="full" />
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15 border border-white/20">
+                            <Leaf className="h-5 w-5 text-emerald-300" />
+                        </div>
+                        <div className="min-w-0">
+                            <p className="truncate text-base font-bold leading-none text-white">Impact</p>
+                            <p className="truncate text-[10px] text-emerald-200/80 mt-0.5">Project &amp; Social Action OS</p>
+                        </div>
                     </Link>
                 </div>
 
-                <div className="px-4 pt-3 pb-1 flex flex-wrap items-center gap-1.5">
-                    <span className="inline-flex items-center rounded-full bg-[#E9F5EE] px-2.5 py-0.5 text-[11px] font-semibold text-[#144D29]">
+                <div className="relative z-10 px-4 pt-3 pb-1 flex flex-wrap items-center gap-1.5">
+                    <span className="inline-flex items-center rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-100">
                         {auth.user?.role_label ?? 'Workspace'}
                     </span>
                     {auth.user?.role === 'volunteer' && auth.user?.membership_type_label && (
-                        <span className="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-semibold text-amber-800 border border-amber-200/70">
+                        <span className="inline-flex items-center rounded-full bg-amber-400/20 px-2.5 py-0.5 text-[10px] font-semibold text-amber-200 border border-amber-300/30">
                             {auth.user.membership_type_label}
                         </span>
                     )}
                 </div>
 
-                <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+                <nav className="relative z-10 flex-1 space-y-1 overflow-y-auto p-3">
                     {navItems.map((item) => {
                         const Icon = item.icon;
                         const active = currentPath.startsWith(item.href);
@@ -344,8 +361,8 @@ export function AppLayout({
                                 className={cn(
                                     'flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all',
                                     active
-                                        ? 'bg-[#144D29] text-white shadow-sm shadow-[#144D29]/20'
-                                        : 'text-gray-600 hover:bg-[#E9F5EE]/70 hover:text-[#144D29]',
+                                        ? 'bg-white text-[#0D381E] font-semibold shadow-sm'
+                                        : 'text-emerald-100/80 hover:bg-white/10 hover:text-white',
                                 )}
                             >
                                 <Icon className="h-4 w-4 shrink-0" />
@@ -355,12 +372,12 @@ export function AppLayout({
                     })}
                 </nav>
 
-                <div className="border-t border-gray-100 p-3">
+                <div className="relative z-10 border-t border-white/10 p-3 bg-[#0A2D18]/80">
                     <Link
                         href="/profile"
-                        className="mb-2 flex items-center gap-2.5 rounded-xl bg-[#F5F8F6] px-3 py-2.5 hover:bg-[#E9F5EE]/60 transition-colors"
+                        className="mb-2 flex items-center gap-2.5 rounded-xl bg-white/10 px-3 py-2.5 hover:bg-white/15 transition-colors"
                     >
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#144D29] text-xs font-semibold text-white">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-emerald-400/20 border border-white/20 text-xs font-semibold text-white">
                             {auth.user?.avatar_url ? (
                                 <img
                                     src={auth.user.avatar_url}
@@ -372,10 +389,10 @@ export function AppLayout({
                             )}
                         </div>
                         <div className="min-w-0">
-                            <p className="truncate text-xs font-semibold text-gray-900">
+                            <p className="truncate text-xs font-semibold text-white">
                                 {auth.user?.name}
                             </p>
-                            <p className="truncate text-[11px] text-[#526058]">
+                            <p className="truncate text-[11px] text-emerald-200/80">
                                 {auth.user?.email}
                             </p>
                         </div>
@@ -383,7 +400,7 @@ export function AppLayout({
                     <button
                         type="button"
                         onClick={handleLogout}
-                        className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-gray-600 hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer"
+                        className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-emerald-200/85 hover:bg-rose-500/20 hover:text-white transition-colors cursor-pointer"
                     >
                         <LogOut className="h-4 w-4" />
                         Keluar
@@ -458,6 +475,49 @@ export function AppLayout({
 
             {/* Main Content */}
             <main className="flex-1 min-w-0 lg:pl-64 pb-28 lg:pb-12">
+                {/* Desktop Top Bar (Matching Impact OS Mockup) */}
+                <div className="hidden lg:flex sticky top-0 z-20 h-16 items-center justify-between border-b border-emerald-950/[0.06] bg-white/95 backdrop-blur px-8">
+                    <Link
+                        href="/ai-workspace"
+                        className="flex w-full max-w-md items-center justify-between rounded-xl bg-[#F4F6F3] border border-slate-200/80 px-4 py-2 text-sm text-slate-500 hover:border-[#144D29]/40 transition"
+                    >
+                        <span className="truncate">Cari proyek, tugas, dokumen, atau bertanya ke AI...</span>
+                        <span className="ml-3 rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] font-mono text-slate-400">
+                            ⌘K
+                        </span>
+                    </Link>
+
+                    <div className="flex items-center gap-3">
+                        <Link
+                            href="/guide"
+                            className="flex h-9 w-9 items-center justify-center rounded-full text-slate-600 hover:bg-[#F4F6F3] hover:text-[#144D29]"
+                            title="Panduan"
+                        >
+                            <HelpCircle className="h-5 w-5" />
+                        </Link>
+                        <Link
+                            href="/notifications"
+                            className="relative flex h-9 w-9 items-center justify-center rounded-full text-slate-600 hover:bg-[#F4F6F3] hover:text-[#144D29]"
+                            title="Notifikasi"
+                        >
+                            <Bell className="h-5 w-5" />
+                            <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-amber-500 ring-2 ring-white" />
+                        </Link>
+                        <Link
+                            href="/profile"
+                            className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-3 hover:bg-[#F4F6F3] transition"
+                        >
+                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#144D29] text-xs font-bold text-white">
+                                {userInitials}
+                            </div>
+                            <div className="leading-tight">
+                                <p className="text-xs font-bold text-slate-900">{auth.user?.name}</p>
+                                <p className="text-[11px] text-slate-500">{auth.user?.role_label}</p>
+                            </div>
+                        </Link>
+                    </div>
+                </div>
+
                 <div className="mx-auto max-w-6xl px-3.5 py-5 sm:px-6 sm:py-6 lg:px-8">
                     {flash?.success && (
                         <div className="mb-5 flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">

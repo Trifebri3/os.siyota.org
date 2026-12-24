@@ -47,11 +47,18 @@ export default function Login({ googleConfigured, allowLocalBootstrap }: Props) 
                     </div>
 
                     <a
-                        href="/auth/google/redirect"
-                        className="flex h-11 w-full items-center justify-center gap-2.5 rounded-full bg-[#144D29] px-5 text-sm font-medium text-white shadow-sm shadow-[#144D29]/20 transition-colors hover:bg-[#0F3B1F]"
+                        href="/auth/yota/redirect"
+                        className="flex h-11 w-full items-center justify-center gap-2.5 rounded-full bg-[#144D29] px-5 text-sm font-semibold text-white shadow-sm shadow-[#144D29]/20 transition-colors hover:bg-[#0D381E]"
                     >
                         <Lock className="h-4 w-4" />
-                        Lanjutkan dengan Google
+                        Masuk / Daftar dengan Google (YOTA ID)
+                    </a>
+
+                    <a
+                        href="/auth/google/redirect"
+                        className="flex h-10 w-full items-center justify-center gap-2 rounded-full border border-[#144D29]/25 bg-white px-5 text-xs font-medium text-[#144D29] transition-colors hover:bg-[#F4F6F3]"
+                    >
+                        Lanjutkan dengan Google (Direct OS)
                     </a>
 
                     {!googleConfigured && (
