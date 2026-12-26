@@ -61,6 +61,16 @@ class EnsureOnboardingCompleted
             }
         }
 
+        // Wajib upload foto profil untuk semua pengguna (kecuali sedang berada di halaman profil, logout, impersonate, atau dalam mode impersonate)
+        if (empty($user->avatar_path)
+            && ! $request->session()->has('impersonator_id')
+            && ! $request->routeIs('profile.*')
+            && ! $request->is('profile', 'logout', 'impersonate*')
+        ) {
+            return redirect()->route('profile.show')
+                ->with('error', 'Wajib unggah foto profil terlebih dahulu sebelum menggunakan YOTA OS.');
+        }
+
         return $next($request);
     }
 }

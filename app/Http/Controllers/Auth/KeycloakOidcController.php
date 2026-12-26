@@ -116,6 +116,7 @@ class KeycloakOidcController extends Controller
                 'core_user_id' => $coreUser['id'] ?? $user->core_user_id,
                 'yota_id' => $coreUser['yota_id'] ?? $user->yota_id,
                 'name' => $fullName,
+                'avatar_path' => ($info['picture'] ?? $coreUser['avatar_url'] ?? null) ?: $user->avatar_path,
                 'email_verified_at' => $user->email_verified_at ?? now(),
             ]);
         } else {
