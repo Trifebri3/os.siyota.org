@@ -219,6 +219,7 @@ Route::middleware('auth')->group(function () {
         // Invitations & Pending Google Member Approval (Super Admin & Project Officer)
         Route::get('/admin/invitations', [InvitationController::class, 'index'])->name('admin.invitations.index');
         Route::post('/admin/invitations', [InvitationController::class, 'store'])->name('admin.invitations.store');
+        Route::post('/admin/invitations/{invitation}/resend', [InvitationController::class, 'resend'])->name('admin.invitations.resend');
         Route::post('/admin/invitations/{invitation}/revoke', [InvitationController::class, 'revoke'])->name('admin.invitations.revoke');
         Route::post('/admin/pending-members/{user}/approve', [AccessPendingController::class, 'approve'])->name('admin.pending-members.approve');
 

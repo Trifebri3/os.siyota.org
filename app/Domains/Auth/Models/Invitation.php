@@ -4,6 +4,7 @@ namespace App\Domains\Auth\Models;
 
 use App\Domains\Auth\Enums\InvitationStatus;
 use App\Domains\Organization\Models\Organization;
+use App\Domains\Project\Models\Project;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -42,6 +43,11 @@ class Invitation extends Model
     public function inviter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'invited_by');
+    }
+
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
     }
 
     public function isExpired(): bool

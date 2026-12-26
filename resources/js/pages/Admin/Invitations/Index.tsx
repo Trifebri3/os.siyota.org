@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
-import { Ban, Check, Copy, Send, ShieldAlert, UserCheck } from 'lucide-react';
+import { Ban, Check, Copy, Mail, Send, ShieldAlert, UserCheck } from 'lucide-react';
 import { AppLayout } from '@/layouts/AppLayout';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -14,6 +14,7 @@ interface InvitationItem {
     email: string;
     role_name: string;
     role_label: string;
+    project_label?: string | null;
     status: 'pending' | 'accepted' | 'revoked' | 'expired';
     expires_at: string;
     accepted_at: string | null;
@@ -61,6 +62,7 @@ export default function InvitationsIndex({
     const { data, setData, post, processing, errors, reset } = useForm({
         email: '',
         role_name: invitableRoles[0]?.value ?? 'volunteer',
+        project_id: projects[0]?.id ? String(projects[0].id) : '',
         expires_in_days: 7,
     });
 
@@ -69,6 +71,10 @@ export default function InvitationsIndex({
         post('/admin/invitations', {
             onSuccess: () => reset('email'),
         });
+    };
+
+    const handleResend = (id: number) => {
+        router.post(`/admin/invitations/${id}/resend`);
     };
 
     const handleApprovePending = (member: PendingMember) => {
@@ -247,6 +253,23 @@ export default function InvitationsIndex({
                             </div>
 
                             <div>
+                                <Label htmlFor="project_id">Hubungkan ke Proyek (Opsional)</Label>
+                                <select
+                                    id="project_id"
+                                    value={data.project_id}
+                                    onChange={(e) => setData('project_id', e.target.value)}
+                                    className="flex h-11 w-full rounded-2xl border border-gray-200 bg-[#F4F7F5] px-3.5 text-sm text-gray-900"
+                                >
+                                    <option value="">— Tanpa proyek khusus —</option>
+                                    {projects.map((p) => (
+                                        <option key={p.id} value={p.id}>
+                                            {p.code} — {p.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div>
                                 <Label htmlFor="expires_in_days">Masa Berlaku (Hari)</Label>
                                 <Input
                                     id="expires_in_days"
@@ -299,7 +322,12 @@ export default function InvitationsIndex({
                                                     {inv.email}
                                                 </td>
                                                 <td className="px-4 py-3 text-gray-700">
-                                                    {inv.role_label}
+                                                    <div>{inv.role_label}</div>
+                                                    {inv.project_label && (
+                                                        <div className="text-[11px] text-[#526058] truncate max-w-[200px]">
+                                                            {inv.project_label}
+                                                        </div>
+                                                    )}
                                                 </td>
                                                 <td className="px-4 py-3">
                                                     {statusBadge(inv.status)}
@@ -311,6 +339,15 @@ export default function InvitationsIndex({
                                                     <div className="inline-flex items-center gap-1.5">
                                                         {inv.can_revoke && (
                                                             <>
+                                                                <Button
+                                                                    type="button"
+                                                                    variant="outline"
+                                                                    size="sm"
+                                                                    onClick={() => handleResend(inv.id)}
+                                                                >
+                                                                    <Mail className="h-3.5 w-3.5" />
+                                                                    Kirim Email
+                                                                </Button>
                                                                 <Button
                                                                     type="button"
                                                                     variant="outline"

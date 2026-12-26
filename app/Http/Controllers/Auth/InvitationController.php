@@ -52,7 +52,7 @@ class InvitationController extends Controller
             : array_filter(RoleName::cases(), fn (RoleName $r) => in_array($r->value, RoleName::projectOfficerInvitable(), true));
 
         $invitations = Invitation::query()
-            ->with('inviter:id,name,email')
+            ->with(['inviter:id,name,email', 'project:id,code,name'])
             ->latest()
             ->paginate(15)
             ->through(fn (Invitation $inv) => [
@@ -60,6 +60,7 @@ class InvitationController extends Controller
                 'email' => $inv->email,
                 'role_name' => $inv->role_name,
                 'role_label' => RoleName::tryFrom($inv->role_name)?->label() ?? $inv->role_name,
+                'project_label' => $inv->project ? "{$inv->project->code} — {$inv->project->name}" : null,
                 'status' => $inv->isExpired() && $inv->status->value === 'pending' ? 'expired' : $inv->status->value,
                 'expires_at' => $inv->expires_at->toIso8601String(),
                 'accepted_at' => $inv->accepted_at?->toIso8601String(),
@@ -101,9 +102,28 @@ class InvitationController extends Controller
         $this->authorize('create', Invitation::class);
 
         $organization = Organization::query()->firstOrFail();
-        $action->execute($request->user(), $organization, $request->validated());
+        $invitation = $action->execute($request->user(), $organization, $request->validated());
 
-        return back()->with('success', 'Invitation sent successfully.');
+        if ($action->lastMailError !== null) {
+            return back()->with('error', "Undangan untuk {$invitation->email} dibuat, namun email gagal terkirim ({$action->lastMailError}). Anda tetap bisa menyalin link undangan.");
+        }
+
+        return back()->with('success', "Undangan berhasil dibuat & email undangan telah dikirim ke {$invitation->email}.");
+    }
+
+    public function resend(Request $request, Invitation $invitation, CreateInvitationAction $action): RedirectResponse
+    {
+        $this->authorize('create', Invitation::class);
+
+        if (! $invitation->isUsable()) {
+            return back()->with('error', 'Undangan ini sudah tidak aktif atau kedaluwarsa.');
+        }
+
+        if (! $action->sendEmail($invitation)) {
+            return back()->with('error', "Gagal mengirim ulang email ke {$invitation->email}: {$action->lastMailError}");
+        }
+
+        return back()->with('success', "Email undangan berhasil dikirim ulang ke {$invitation->email}.");
     }
 
     public function revoke(Request $request, Invitation $invitation, RevokeInvitationAction $action): RedirectResponse
@@ -112,6 +132,6 @@ class InvitationController extends Controller
 
         $action->execute($request->user(), $invitation);
 
-        return back()->with('success', 'Invitation revoked.');
+        return back()->with('success', 'Undangan berhasil dicabut.');
     }
 }

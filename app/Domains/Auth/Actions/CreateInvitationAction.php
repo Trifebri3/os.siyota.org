@@ -10,12 +10,16 @@ use App\Domains\Governance\Services\AuditLogService;
 use App\Domains\Organization\Models\Organization;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class CreateInvitationAction
 {
+    public ?string $lastMailError = null;
+
     public function __construct(private readonly AuditLogService $auditLog) {}
 
     /**
@@ -84,8 +88,29 @@ class CreateInvitationAction
             return $invitation;
         });
 
-        Notification::route('mail', $email)->notify(new MemberInvitedNotification($invitation->load('organization')));
+        $this->sendEmail($invitation);
 
         return $invitation;
+    }
+
+    public function sendEmail(Invitation $invitation): bool
+    {
+        $this->lastMailError = null;
+
+        try {
+            Notification::route('mail', $invitation->email)
+                ->notifyNow(new MemberInvitedNotification($invitation->load(['organization', 'project'])));
+
+            return true;
+        } catch (Throwable $e) {
+            $this->lastMailError = $e->getMessage();
+            Log::error('Failed to send invitation email', [
+                'invitation_id' => $invitation->id,
+                'email' => $invitation->email,
+                'error' => $e->getMessage(),
+            ]);
+
+            return false;
+        }
     }
 }

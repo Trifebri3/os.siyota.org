@@ -4,15 +4,11 @@ namespace App\Domains\Auth\Notifications;
 
 use App\Domains\Auth\Enums\RoleName;
 use App\Domains\Auth\Models\Invitation;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class MemberInvitedNotification extends Notification implements ShouldQueue
+class MemberInvitedNotification extends Notification
 {
-    use Queueable;
-
     public function __construct(public readonly Invitation $invitation) {}
 
     /**
@@ -25,15 +21,23 @@ class MemberInvitedNotification extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
+        $orgName = $this->invitation->organization?->name ?? 'YOTA Adiwidya Center';
         $roleLabel = RoleName::tryFrom($this->invitation->role_name)?->label() ?? $this->invitation->role_name;
+        $project = $this->invitation->project;
         $acceptUrl = route('invitations.accept', ['token' => $this->invitation->token]);
 
-        return (new MailMessage)
-            ->subject('You are invited to join '.$this->invitation->organization->name)
-            ->greeting('Hello,')
-            ->line("You have been invited to join **{$this->invitation->organization->name}** as **{$roleLabel}**.")
-            ->action('Accept Invitation with Google', $acceptUrl)
-            ->line('This invitation expires on '.$this->invitation->expires_at->format('d M Y H:i').'.')
-            ->line('Please sign in using the exact Google account associated with this email address.');
+        $mail = (new MailMessage)
+            ->subject("Undangan Bergabung ke {$orgName} (YOTA OS)")
+            ->greeting('Halo,')
+            ->line("Anda diundang oleh tim **{$orgName}** untuk bergabung ke **YOTA OS** dengan peran **{$roleLabel}**.");
+
+        if ($project) {
+            $mail->line("Proyek terhubung: **{$project->code} — {$project->name}**.");
+        }
+
+        return $mail
+            ->action('Terima Undangan & Masuk dengan Google', $acceptUrl)
+            ->line('Undangan ini berlaku sampai **'.$this->invitation->expires_at->format('d M Y H:i').' WIB**.')
+            ->line('Pastikan Anda masuk menggunakan akun Google dengan alamat email yang sama dengan email undangan ini.');
     }
 }
