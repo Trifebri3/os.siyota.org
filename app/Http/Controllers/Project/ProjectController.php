@@ -45,6 +45,8 @@ class ProjectController extends Controller
             });
         }
 
+        $canViewBudget = $user->canViewBudgetFigures();
+
         $projects = $query
             ->when($statusFilter !== '', fn ($q) => $q->where('status', $statusFilter))
             ->when($search !== '', fn ($q) => $q->where(function ($inner) use ($search) {
@@ -63,7 +65,7 @@ class ProjectController extends Controller
                 'status_label' => $p->status->label(),
                 'start_date' => $p->start_date?->format('Y-m-d'),
                 'end_date' => $p->end_date?->format('Y-m-d'),
-                'total_budget' => (float) $p->total_budget,
+                'total_budget' => $canViewBudget ? (float) $p->total_budget : null,
                 'target_beneficiaries' => $p->target_beneficiaries,
                 'project_officer' => $p->projectOfficer?->name,
                 'programs_count' => $p->programs_count,
@@ -130,7 +132,7 @@ class ProjectController extends Controller
                 'status' => $project->status->value,
                 'status_label' => $project->status->label(),
                 'publication_status' => $project->publication_status->value,
-                'total_budget' => (float) $project->total_budget,
+                'total_budget' => $request->user()->canViewBudgetFigures() ? (float) $project->total_budget : null,
                 'target_beneficiaries' => $project->target_beneficiaries,
                 'carbon_baseline_kg' => $project->carbon_baseline_kg !== null ? (float) $project->carbon_baseline_kg : null,
                 'project_officer' => $project->projectOfficer,
@@ -159,7 +161,7 @@ class ProjectController extends Controller
                     'status' => $prog->status->value,
                     'status_label' => $prog->status->label(),
                     'leader_name' => $prog->leader?->name ?? 'Unassigned',
-                    'budget_allocation' => (float) $prog->budget_allocation,
+                    'budget_allocation' => $request->user()->canViewBudgetFigures() ? (float) $prog->budget_allocation : null,
                     'progress_percent' => (float) $prog->progress_percent,
                     'members_count' => $prog->members_count,
                 ]),

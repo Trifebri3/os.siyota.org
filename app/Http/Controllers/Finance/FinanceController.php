@@ -25,14 +25,12 @@ class FinanceController extends Controller
     {
         $user = $request->user();
         abort_unless(
-            $user->can('finance.view_summary')
-            || $user->can('expenses.request')
-            || $user->can('expenses.approve_po')
-            || $user->can('expenses.approve_board'),
-            403
+            $user->canViewBudgetFigures(),
+            403,
+            'Angka anggaran hanya dapat diakses oleh Board, Project Advisor, dan Project Officer.'
         );
 
-        $canViewSummary = $user->can('finance.view_summary');
+        $canViewSummary = true;
         $org = Organization::query()->first();
         $poLimit = (float) ($org?->setting('po_approval_limit', 5000000) ?? 5000000);
 

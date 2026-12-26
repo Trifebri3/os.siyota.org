@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Domains\Auth\Enums\MembershipStatus;
+use App\Domains\Auth\Enums\RoleName;
 use App\Domains\Auth\Models\Invitation;
 use App\Domains\Governance\Models\ActivityLog;
 use App\Domains\Organization\Models\AgreementAcceptance;
@@ -87,5 +88,17 @@ class User extends Authenticatable
     public function primaryRoleName(): ?string
     {
         return $this->getRoleNames()->first();
+    }
+
+    /**
+     * Angka anggaran / RAB hanya boleh dilihat oleh Board, Project Advisor, dan Project Officer.
+     */
+    public function canViewBudgetFigures(): bool
+    {
+        return $this->hasAnyRole([
+            RoleName::Board->value,
+            RoleName::ProjectAdvisor->value,
+            RoleName::ProjectOfficer->value,
+        ]);
     }
 }

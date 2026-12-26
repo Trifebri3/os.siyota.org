@@ -18,7 +18,7 @@ interface ProjectDetail {
     status: string;
     status_label: string;
     publication_status: 'internal' | 'pending_approval' | 'published';
-    total_budget: number;
+    total_budget: number | null;
     target_beneficiaries: number;
     carbon_baseline_kg: number | null;
     project_officer: { id: number; name: string; email: string } | null;
@@ -159,14 +159,16 @@ export default function ProjectShow({
             <Head title={`${project.code} — ${project.name}`} />
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 mb-6">
-                <Card>
-                    <CardContent>
-                        <p className="text-xs font-medium text-[#526058]">Planned Budget</p>
-                        <p className="mt-1 text-xl font-semibold tabular-nums text-gray-900">
-                            IDR {project.total_budget.toLocaleString('en-US')}
-                        </p>
-                    </CardContent>
-                </Card>
+                {project.total_budget !== null && (
+                    <Card>
+                        <CardContent>
+                            <p className="text-xs font-medium text-[#526058]">Planned Budget</p>
+                            <p className="mt-1 text-xl font-semibold tabular-nums text-gray-900">
+                                IDR {project.total_budget.toLocaleString('en-US')}
+                            </p>
+                        </CardContent>
+                    </Card>
+                )}
                 <Card>
                     <CardContent>
                         <p className="text-xs font-medium text-[#526058]">Target Beneficiaries</p>

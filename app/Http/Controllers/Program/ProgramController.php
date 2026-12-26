@@ -41,6 +41,8 @@ class ProgramController extends Controller
             });
         }
 
+        $canViewBudget = $user->canViewBudgetFigures();
+
         $programs = $query->latest()->paginate(15)->through(fn (Program $prog) => [
             'id' => $prog->id,
             'code' => $prog->code,
@@ -51,7 +53,7 @@ class ProgramController extends Controller
             'leader_name' => $prog->leader?->name ?? 'Unassigned',
             'status' => $prog->status->value,
             'status_label' => $prog->status->label(),
-            'budget_allocation' => (float) $prog->budget_allocation,
+            'budget_allocation' => $canViewBudget ? (float) $prog->budget_allocation : null,
             'progress_percent' => (float) $prog->progress_percent,
             'members_count' => $prog->members_count,
             'start_date' => $prog->start_date?->format('Y-m-d'),
@@ -107,7 +109,7 @@ class ProgramController extends Controller
                 'status_label' => $program->status->label(),
                 'start_date' => $program->start_date?->format('Y-m-d'),
                 'end_date' => $program->end_date?->format('Y-m-d'),
-                'budget_allocation' => (float) $program->budget_allocation,
+                'budget_allocation' => $request->user()->canViewBudgetFigures() ? (float) $program->budget_allocation : null,
                 'progress_percent' => (float) $program->progress_percent,
                 'project' => $program->project,
                 'leader' => $program->leader,

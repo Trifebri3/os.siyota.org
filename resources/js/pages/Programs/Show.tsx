@@ -18,7 +18,7 @@ interface ProgramDetail {
     status_label: string;
     start_date: string | null;
     end_date: string | null;
-    budget_allocation: number;
+    budget_allocation: number | null;
     progress_percent: number;
     program_leader_id: number | null;
     root_folder_id: number | null;
@@ -125,14 +125,16 @@ export default function ProgramShow({
                         </div>
                     </CardContent>
                 </Card>
-                <Card>
-                    <CardContent>
-                        <p className="text-xs font-medium text-[#526058]">Budget Allocation</p>
-                        <p className="mt-1 text-2xl font-semibold tabular-nums text-gray-900">
-                            IDR {program.budget_allocation.toLocaleString('en-US')}
-                        </p>
-                    </CardContent>
-                </Card>
+                {program.budget_allocation !== null && (
+                    <Card>
+                        <CardContent>
+                            <p className="text-xs font-medium text-[#526058]">Budget Allocation</p>
+                            <p className="mt-1 text-2xl font-semibold tabular-nums text-gray-900">
+                                IDR {program.budget_allocation.toLocaleString('en-US')}
+                            </p>
+                        </CardContent>
+                    </Card>
+                )}
                 <Card>
                     <CardContent>
                         <p className="text-xs font-medium text-[#526058]">Assigned Team</p>

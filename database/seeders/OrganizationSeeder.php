@@ -36,12 +36,13 @@ class OrganizationSeeder extends Seeder
             ]
         );
 
-        $admin = User::firstOrCreate(
-            ['email' => 'admin@socialproject.local'],
+        $admin = User::updateOrCreate(
+            ['email' => 'hello@siyota.org'],
             [
-                'name' => 'System Administrator',
-                'password' => Hash::make('password'),
-                'qr_token' => hash('sha256', Str::uuid()->toString().'admin'),
+                'name' => 'Admin YOTA',
+                'password' => Hash::make('12344321'),
+                'qr_token' => User::where('email', 'hello@siyota.org')->value('qr_token')
+                    ?? hash('sha256', Str::uuid()->toString().'hello@siyota.org'),
                 'membership_status' => MembershipStatus::Active,
                 'email_verified_at' => now(),
             ]

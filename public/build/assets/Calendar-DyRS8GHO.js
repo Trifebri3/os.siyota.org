@@ -1,1 +1,0 @@
-export{default}from"./Index-DDe3Hinc.js";

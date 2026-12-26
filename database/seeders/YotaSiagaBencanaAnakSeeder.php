@@ -53,8 +53,18 @@ class YotaSiagaBencanaAnakSeeder extends Seeder
             ->where('is_active', true)
             ->first();
 
-        // 2. Buat 5 Akun Tim Inti sesuai struktur HCCD Express 20
+        // 2. Buat 6 Akun Tim Inti + Super Admin sesuai struktur HCCD Express 20
         $teamSpecs = [
+            'admin' => [
+                'name' => 'Admin YOTA',
+                'email' => 'hello@siyota.org',
+                'yota_id' => 'YT-000000',
+                'password' => '12344321',
+                'member_code' => 'YOTA-ADMIN-01',
+                'job_title' => 'Super Administrator YOTA OS',
+                'roles' => [RoleName::SuperAdmin->value],
+                'project_role' => 'admin',
+            ],
             'tri' => [
                 'name' => 'Tri Febriansyah',
                 'email' => 'trifebriansah321@gmail.com',
@@ -226,9 +236,9 @@ class YotaSiagaBencanaAnakSeeder extends Seeder
                 'name' => 'Bidang 1: Project Management & Tata Kelola',
                 'leader' => 'eva',
                 'budget' => 750000,
-                'description' => 'Menjaga waktu, anggaran (≤Rp38.500.000, nota 100%), keputusan prasyarat (9/9), 4 gerbang keputusan, serah terima antarbidang, 4 berita acara, dan laporan akhir PFmuda 2026.',
+                'description' => 'Menjaga waktu, tata kelola anggaran, keputusan prasyarat (9/9), 4 gerbang keputusan, serah terima antarbidang, 4 berita acara, dan laporan akhir PFmuda 2026.',
                 'objectives' => 'Keputusan prasyarat disahkan 9/9 pada 31 Des, tugas tepat waktu ≥90%, hambatan dijawab ≤24 jam, nota tercatat 100% dalam 1 hari, laporan akhir selesai 20 Jan.',
-                'targets_summary' => '4 berita acara serah terima, 1 laporan akhir + rekap biaya ≤Rp38.500.000, koreksi SROI menjadi 1,21.',
+                'targets_summary' => '4 berita acara serah terima, 1 laporan akhir terverifikasi, koreksi SROI menjadi 1,21.',
                 'budgets' => [
                     ['category' => 'Operasional PM', 'line_item' => 'ATK & kebutuhan koordinasi harian', 'amount' => 300000],
                     ['category' => 'Dokumentasi', 'line_item' => 'Cetak laporan akhir & berita acara serah terima', 'amount' => 200000],
@@ -638,7 +648,7 @@ class YotaSiagaBencanaAnakSeeder extends Seeder
             [
                 'user_id' => $users['eva']->id,
                 'program_id' => $programs['pm']->id,
-                'story' => "YOTA Siaga Bencana Anak (HCCD Express 20) mengakselerasi kesiapsiagaan banjir anak di 3 SD pilot Baleendah, Andir, dan Wargamekar serta pemasangan EWS banjir di Kampung Mekarsari pada 26 Desember 2026 – 20 Januari 2027.\n\nProgram ini menargetkan ±480 siswa (6 sesi 4 pos praktik), 20 guru terbekali dengan panduan 1 halaman, 3 simulasi evakuasi aman, 1 Robot Edukasi offline, 3 Kotak Siaga Sekolah, 1 Platform Digital, serta 1 unit EWS banjir dengan minimal 2 operator lokal terlatih dan total anggaran transparan Rp38.500.000.",
+                'story' => "YOTA Siaga Bencana Anak (HCCD Express 20) mengakselerasi kesiapsiagaan banjir anak di 3 SD pilot Baleendah, Andir, dan Wargamekar serta pemasangan EWS banjir di Kampung Mekarsari pada 26 Desember 2026 – 20 Januari 2027.\n\nProgram ini menargetkan ±480 siswa (6 sesi 4 pos praktik), 20 guru terbekali dengan panduan 1 halaman, 3 simulasi evakuasi aman, 1 Robot Edukasi offline, 3 Kotak Siaga Sekolah, 1 Platform Digital, serta 1 unit EWS banjir dengan minimal 2 operator lokal terlatih.",
                 'status' => 'published',
             ]
         );

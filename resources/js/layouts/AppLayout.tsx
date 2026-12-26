@@ -231,9 +231,7 @@ export function AppLayout({
             label: 'Keuangan & RAB',
             href: `${rolePrefix}/finance`,
             icon: Wallet,
-            visible:
-                hasPermission(permissions, 'finance.view_summary') ||
-                hasPermission(permissions, 'expenses.request'),
+            visible: ['board', 'project_advisor', 'project_officer'].includes(auth.user?.role ?? ''),
         },
         {
             label: 'Akuntansi Karbon',
