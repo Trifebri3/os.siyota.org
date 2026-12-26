@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Domains\Auth\Enums\RoleName;
 use App\Domains\Organization\Models\Organization;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Middleware;
@@ -25,8 +26,35 @@ class HandleInertiaRequests extends Middleware
         $user = $request->user();
         $organization = Organization::query()->first();
 
+        $impersonatorId = $request->session()->get('impersonator_id');
+        $impersonator = $impersonatorId ? User::find($impersonatorId) : null;
+        $canImpersonate = ($user && $user->hasAnyRole([RoleName::ProjectAdvisor->value, RoleName::SuperAdmin->value]))
+            || ($impersonator && $impersonator->hasAnyRole([RoleName::ProjectAdvisor->value, RoleName::SuperAdmin->value]));
+
         return [
             ...parent::share($request),
+            'impersonation' => [
+                'active' => $impersonator !== null,
+                'can_impersonate' => $canImpersonate,
+                'impersonator' => $impersonator ? [
+                    'id' => $impersonator->id,
+                    'name' => $impersonator->name,
+                    'email' => $impersonator->email,
+                ] : null,
+                'accounts' => $canImpersonate
+                    ? User::with('roles')
+                        ->orderBy('name')
+                        ->get()
+                        ->map(fn (User $acc) => [
+                            'id' => $acc->id,
+                            'name' => $acc->name,
+                            'email' => $acc->email,
+                            'role_label' => RoleName::tryFrom((string) $acc->primaryRoleName())?->label() ?? $acc->primaryRoleName(),
+                        ])
+                        ->values()
+                        ->all()
+                    : [],
+            ],
             'auth' => [
                 'user' => $user ? [
                     'id' => $user->id,

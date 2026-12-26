@@ -35,6 +35,7 @@ import {
     ShieldCheck,
     Sparkles,
     TrendingUp,
+    UserCheck,
     UserCircle2,
     UserPlus,
     Wallet,
@@ -63,9 +64,20 @@ export function AppLayout({
     primaryAction?: React.ReactNode;
     children: React.ReactNode;
 }) {
-    const { auth, organization, flash } = usePage<SharedPageProps>().props;
+    const { auth, organization, flash, impersonation } = usePage<SharedPageProps>().props;
     const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+    const [impersonateOpen, setImpersonateOpen] = React.useState(false);
     const currentPath = typeof window !== 'undefined' ? window.location.pathname : '';
+
+    const handleImpersonate = (userId: number) => {
+        setImpersonateOpen(false);
+        router.post(`/impersonate/${userId}`);
+    };
+
+    const handleLeaveImpersonation = () => {
+        setImpersonateOpen(false);
+        router.post('/impersonate-leave');
+    };
 
     const permissions = auth.user?.permissions ?? [];
 
@@ -491,6 +503,69 @@ export function AppLayout({
                     </Link>
 
                     <div className="flex items-center gap-3">
+                        {impersonation?.can_impersonate && (
+                            <div className="relative">
+                                <button
+                                    type="button"
+                                    onClick={() => setImpersonateOpen((prev) => !prev)}
+                                    className={cn(
+                                        'inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition border',
+                                        impersonation.active
+                                            ? 'bg-amber-100 border-amber-300 text-amber-950 hover:bg-amber-200'
+                                            : 'bg-[#E8F3EB] border-[#144D29]/20 text-[#144D29] hover:bg-emerald-100',
+                                    )}
+                                >
+                                    <UserCheck className="h-4 w-4" />
+                                    <span>{impersonation.active ? 'Ganti Akun' : 'Impersonate'}</span>
+                                </button>
+
+                                {impersonateOpen && (
+                                    <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl z-50">
+                                        <div className="px-2.5 py-1.5 border-b border-slate-100 flex items-center justify-between">
+                                            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                                Masuk Sebagai Akun
+                                            </p>
+                                            {impersonation.active && (
+                                                <button
+                                                    type="button"
+                                                    onClick={handleLeaveImpersonation}
+                                                    className="text-[11px] font-bold text-amber-700 hover:underline"
+                                                >
+                                                    Kembali Asli
+                                                </button>
+                                            )}
+                                        </div>
+                                        <div className="max-h-72 overflow-y-auto py-1 space-y-0.5">
+                                            {impersonation.accounts.map((acc) => {
+                                                const isCurrent = acc.id === auth.user?.id;
+                                                return (
+                                                    <button
+                                                        key={acc.id}
+                                                        type="button"
+                                                        disabled={isCurrent}
+                                                        onClick={() => handleImpersonate(acc.id)}
+                                                        className={cn(
+                                                            'w-full text-left px-2.5 py-2 rounded-xl transition flex items-center justify-between gap-2',
+                                                            isCurrent
+                                                                ? 'bg-emerald-50 text-[#144D29] cursor-default'
+                                                                : 'hover:bg-slate-100 text-slate-800',
+                                                        )}
+                                                    >
+                                                        <div className="min-w-0">
+                                                            <p className="text-xs font-bold truncate">{acc.name}</p>
+                                                            <p className="text-[11px] text-slate-500 truncate">{acc.email}</p>
+                                                        </div>
+                                                        <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
+                                                            {isCurrent ? 'Aktif' : acc.role_label ?? 'User'}
+                                                        </span>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        )}
                         <Link
                             href="/guide"
                             className="flex h-9 w-9 items-center justify-center rounded-full text-slate-600 hover:bg-[#F4F6F3] hover:text-[#144D29]"
@@ -522,6 +597,26 @@ export function AppLayout({
                 </div>
 
                 <div className="mx-auto max-w-6xl px-3.5 py-5 sm:px-6 sm:py-6 lg:px-8">
+                    {impersonation?.active && (
+                        <div className="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 shadow-2xs">
+                            <div className="flex items-center gap-2.5">
+                                <UserCheck className="h-4 w-4 shrink-0 text-amber-700" />
+                                <span>
+                                    <strong>Mode Impersonate:</strong> Anda sedang masuk sebagai{' '}
+                                    <strong>{auth.user?.name}</strong> ({auth.user?.role_label}). Akun asli:{' '}
+                                    {impersonation.impersonator?.name}.
+                                </span>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={handleLeaveImpersonation}
+                                className="shrink-0 rounded-xl bg-amber-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-amber-700 transition self-start sm:self-center"
+                            >
+                                Kembali ke {impersonation.impersonator?.name}
+                            </button>
+                        </div>
+                    )}
+
                     {flash?.success && (
                         <div className="mb-5 flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
                             <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />

@@ -1,0 +1,1 @@
+export{default}from"./Communication-GT3SYgI9.js";

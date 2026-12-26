@@ -22,10 +22,29 @@ export interface OrganizationSummary {
     logo_path: string | null;
 }
 
+export interface ImpersonationAccount {
+    id: number;
+    name: string;
+    email: string;
+    role_label: string | null;
+}
+
+export interface ImpersonationState {
+    active: boolean;
+    can_impersonate: boolean;
+    impersonator: {
+        id: number;
+        name: string;
+        email: string;
+    } | null;
+    accounts: ImpersonationAccount[];
+}
+
 export interface SharedPageProps {
     auth: {
         user: AuthUser | null;
     };
+    impersonation?: ImpersonationState;
     organization: OrganizationSummary | null;
     flash: {
         success?: string | null;

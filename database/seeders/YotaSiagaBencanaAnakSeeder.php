@@ -9,6 +9,7 @@ use App\Domains\Calendar\Models\EventParticipant;
 use App\Domains\Finance\Models\ProgramBudget;
 use App\Domains\Finance\Models\ProjectBudget;
 use App\Domains\Geospatial\Models\ImplementationSite;
+use App\Domains\Governance\Models\AdvisorInstruction;
 use App\Domains\Impact\Models\ImpactStory;
 use App\Domains\Organization\Models\AgreementAcceptance;
 use App\Domains\Organization\Models\MembershipAgreement;
@@ -58,10 +59,11 @@ class YotaSiagaBencanaAnakSeeder extends Seeder
                 'name' => 'Tri Febriansyah',
                 'email' => 'trifebriansah321@gmail.com',
                 'yota_id' => 'YT-000001',
+                'password' => '12344321',
                 'member_code' => 'YOTA-YSBA-01',
-                'job_title' => 'Ketua Tim (Board & Advisor)',
-                'roles' => [RoleName::SuperAdmin->value, RoleName::Board->value, RoleName::ProjectAdvisor->value],
-                'project_role' => 'ketua_tim',
+                'job_title' => 'Project Advisor · Ketua Tim YSBA',
+                'roles' => [RoleName::ProjectAdvisor->value],
+                'project_role' => 'project_advisor',
             ],
             'eva' => [
                 'name' => 'Eva Salsabila',
@@ -108,7 +110,7 @@ class YotaSiagaBencanaAnakSeeder extends Seeder
                 [
                     'name' => $spec['name'],
                     'yota_id' => $spec['yota_id'],
-                    'password' => Hash::make('YotaOs#2026'),
+                    'password' => Hash::make($spec['password'] ?? 'YotaOs#2026'),
                     'qr_token' => User::where('email', $spec['email'])->value('qr_token')
                         ?? hash('sha256', Str::uuid()->toString().$spec['email']),
                     'membership_status' => MembershipStatus::Active,
@@ -116,11 +118,7 @@ class YotaSiagaBencanaAnakSeeder extends Seeder
                 ]
             );
 
-            foreach ($spec['roles'] as $role) {
-                if (! $user->hasRole($role)) {
-                    $user->assignRole($role);
-                }
-            }
+            $user->syncRoles($spec['roles']);
 
             OrganizationMember::firstOrCreate(
                 ['organization_id' => $org->id, 'user_id' => $user->id],
@@ -178,11 +176,30 @@ class YotaSiagaBencanaAnakSeeder extends Seeder
         ]);
 
         foreach ($teamSpecs as $key => $spec) {
-            ProjectMember::firstOrCreate(
+            ProjectMember::updateOrCreate(
                 ['project_id' => $project->id, 'user_id' => $users[$key]->id],
                 ['role_in_project' => $spec['project_role']]
             );
         }
+
+        // Hubungkan Project Advisor (Tri Febriansyah) ke Action Center Proyek YSBA
+        AdvisorInstruction::updateOrCreate(
+            [
+                'project_id' => $project->id,
+                'advisor_id' => $users['tri']->id,
+                'title' => 'Pengesahan 9 Keputusan Prasyarat & Kawal 4 Gerbang HCCD Express 20',
+            ],
+            [
+                'project_officer_id' => $users['eva']->id,
+                'type' => 'instruction',
+                'recommendation_code' => 'continue',
+                'description' => 'Pastikan 9 keputusan prasyarat selesai disahkan pada rapat kunci 27 Des (termasuk status dana termin 1/talangan & batas 3 SD pilot) dan seluruh bidang melapor ke Eva sebelum diteruskan ke Ketua Tim/Advisor di 4 Gerbang Keputusan (3, 12, 17, 20 Jan).',
+                'expected_output' => 'Notulen 9 keputusan prasyarat & laporan 4 gerbang keputusan tepat waktu',
+                'priority' => 'critical',
+                'deadline' => '2026-12-27 20:00:00',
+                'status' => 'open',
+            ]
+        );
 
         // 4. 7 Tahap HCCD (Tahap 0 s/d Tahap 6)
         $phases = [

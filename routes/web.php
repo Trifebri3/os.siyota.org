@@ -4,6 +4,7 @@ use App\Http\Controllers\Attendance\AttendanceController;
 use App\Http\Controllers\Attendance\MemberQrVerifyController;
 use App\Http\Controllers\Auth\AccessPendingController;
 use App\Http\Controllers\Auth\GoogleOAuthController;
+use App\Http\Controllers\Auth\ImpersonationController;
 use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\Auth\KeycloakOidcController;
 use App\Http\Controllers\Auth\LoginController;
@@ -70,6 +71,8 @@ Route::middleware('guest')->group(function () {
 // Authenticated Routes (including Blocked/Pending Access & Onboarding)
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+    Route::post('/impersonate/{user}', [ImpersonationController::class, 'start'])->name('impersonate.start');
+    Route::post('/impersonate-leave', [ImpersonationController::class, 'leave'])->name('impersonate.leave');
 
     Route::get('/access-pending', [AccessPendingController::class, 'show'])->name('access.pending');
     Route::get('/onboarding', [OnboardingController::class, 'show'])->name('onboarding.show');
