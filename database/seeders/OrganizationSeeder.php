@@ -52,10 +52,10 @@ class OrganizationSeeder extends Seeder
             $admin->assignRole(RoleName::SuperAdmin->value);
         }
 
-        OrganizationMember::firstOrCreate(
+        OrganizationMember::updateOrCreate(
             ['organization_id' => $organization->id, 'user_id' => $admin->id],
             [
-                'member_code' => 'MBR-0001',
+                'member_code' => 'YOTA-ADMIN-01',
                 'job_title' => 'Super Administrator',
                 'status' => MembershipStatus::Active,
                 'joined_at' => now()->toDateString(),
