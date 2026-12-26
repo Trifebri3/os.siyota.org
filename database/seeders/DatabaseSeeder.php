@@ -12,6 +12,8 @@ class DatabaseSeeder extends Seeder
             RolesAndPermissionsSeeder::class,
             OrganizationSeeder::class,
             EmissionFactorsSeeder::class,
+            CapPurbayani2026Seeder::class,
+            YotaSiagaBencanaAnakSeeder::class,
         ]);
     }
 }
