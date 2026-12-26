@@ -14,6 +14,7 @@ Route::middleware(['auth', 'onboarding.completed', 'role:super_admin'])
         Route::patch('/yota-management/projects/{project}/redeem', [SuperAdminYotaController::class, 'updateProjectRedeem'])->name('yota-management.projects.redeem');
         Route::post('/yota-management/requests/{joinRequest}/review', [SuperAdminYotaController::class, 'reviewJoinRequest'])->name('yota-management.requests.review');
         Route::patch('/yota-management/users/{user}/membership-type', [SuperAdminYotaController::class, 'updateUserMembershipType'])->name('yota-management.users.type');
+        Route::patch('/yota-management/users/{user}/role', [SuperAdminYotaController::class, 'updateUserRole'])->name('yota-management.users.role');
         Route::get('/projects', [SuperAdminWorkspaceController::class, 'projects'])->name('projects');
         Route::get('/programs', [SuperAdminWorkspaceController::class, 'programs'])->name('programs');
         Route::get('/documents', [SuperAdminWorkspaceController::class, 'documents'])->name('documents');

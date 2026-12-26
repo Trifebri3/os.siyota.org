@@ -41,21 +41,69 @@ interface VolunteerRow {
     created_at: string | null;
 }
 
+interface ManagedUserRow {
+    id: number;
+    name: string;
+    email: string;
+    yota_id: string | null;
+    role: string;
+    role_label: string;
+    membership_status: string;
+    membership_type: string;
+}
+
+interface RoleOption {
+    value: string;
+    label: string;
+}
+
 export default function SuperAdminYotaManagement({
     registrationLink,
     projects,
     joinRequests,
     volunteers,
+    allUsers = [],
+    roleOptions = [],
 }: {
     registrationLink: string;
     projects: ProjectRedeemItem[];
     joinRequests: JoinRequestRow[];
     volunteers: VolunteerRow[];
+    allUsers?: ManagedUserRow[];
+    roleOptions?: RoleOption[];
 }) {
     const [copied, setCopied] = React.useState(false);
+    const [userSearch, setUserSearch] = React.useState('');
+    const [userRoles, setUserRoles] = React.useState<Record<number, string>>(
+        Object.fromEntries(allUsers.map((u) => [u.id, u.role || 'volunteer'])),
+    );
+    const [userStatuses, setUserStatuses] = React.useState<Record<number, string>>(
+        Object.fromEntries(allUsers.map((u) => [u.id, u.membership_status || 'active'])),
+    );
     const [codes, setCodes] = React.useState<Record<number, string>>(
         Object.fromEntries(projects.map((p) => [p.id, p.redeem_code ?? ''])),
     );
+
+    const filteredUsers = allUsers.filter((u) => {
+        const q = userSearch.trim().toLowerCase();
+        if (!q) return true;
+        return (
+            u.name.toLowerCase().includes(q) ||
+            u.email.toLowerCase().includes(q) ||
+            u.role_label.toLowerCase().includes(q)
+        );
+    });
+
+    const saveUserRole = (u: ManagedUserRow) => {
+        router.patch(
+            `/super-admin/yota-management/users/${u.id}/role`,
+            {
+                role_name: userRoles[u.id] ?? u.role,
+                membership_status: userStatuses[u.id] ?? u.membership_status,
+            },
+            { preserveScroll: true },
+        );
+    };
 
     const copyLink = () => {
         void navigator.clipboard.writeText(registrationLink);
@@ -88,6 +136,98 @@ export default function SuperAdminYotaManagement({
             subtitle="Kendali penuh Super Admin atas tautan pendaftaran khusus Anggota YOTA, label keanggotaan volunteer, kode redeem proyek, dan ACC permintaan bergabung."
         >
             <Head title="Kelola Anggota YOTA & Redeem" />
+
+            {/* Daftar Semua Akun & Ubah Role */}
+            <Card className="mb-6">
+                <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <CardTitle className="flex items-center gap-2 text-base">
+                            <Users className="h-4 w-4 text-[#144D29]" />
+                            Semua Akun &amp; Manajemen Role ({allUsers.length})
+                        </CardTitle>
+                        <CardDescription>
+                            Lihat seluruh akun terdaftar dan ubah role atau status keanggotaannya secara langsung.
+                        </CardDescription>
+                    </div>
+                    <Input
+                        value={userSearch}
+                        onChange={(e) => setUserSearch(e.target.value)}
+                        placeholder="Cari nama, email, atau role..."
+                        className="sm:w-64"
+                    />
+                </CardHeader>
+                <CardContent className="p-0">
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left text-sm">
+                            <thead className="border-b border-gray-100 bg-[#F5F8F6] text-xs uppercase text-[#526058]">
+                                <tr>
+                                    <th className="px-4 py-3">Akun</th>
+                                    <th className="px-4 py-3">Role</th>
+                                    <th className="px-4 py-3">Status</th>
+                                    <th className="px-4 py-3 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100">
+                                {filteredUsers.map((u) => (
+                                    <tr key={u.id} className="hover:bg-gray-50/70">
+                                        <td className="px-4 py-3">
+                                            <p className="font-semibold text-gray-900">{u.name}</p>
+                                            <p className="text-xs text-[#526058]">
+                                                {u.email}
+                                                {u.yota_id ? ` · ${u.yota_id}` : ''}
+                                            </p>
+                                        </td>
+                                        <td className="px-4 py-3">
+                                            <select
+                                                value={userRoles[u.id] ?? u.role}
+                                                onChange={(e) =>
+                                                    setUserRoles((prev) => ({
+                                                        ...prev,
+                                                        [u.id]: e.target.value,
+                                                    }))
+                                                }
+                                                className="h-9 rounded-xl border border-gray-300 bg-white px-2.5 text-xs font-medium"
+                                            >
+                                                {roleOptions.map((r) => (
+                                                    <option key={r.value} value={r.value}>
+                                                        {r.label}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </td>
+                                        <td className="px-4 py-3">
+                                            <select
+                                                value={userStatuses[u.id] ?? u.membership_status}
+                                                onChange={(e) =>
+                                                    setUserStatuses((prev) => ({
+                                                        ...prev,
+                                                        [u.id]: e.target.value,
+                                                    }))
+                                                }
+                                                className="h-9 rounded-xl border border-gray-300 bg-white px-2.5 text-xs font-medium"
+                                            >
+                                                <option value="active">Aktif</option>
+                                                <option value="pending_approval">Menunggu ACC</option>
+                                                <option value="suspended">Ditangguhkan</option>
+                                                <option value="inactive">Nonaktif</option>
+                                            </select>
+                                        </td>
+                                        <td className="px-4 py-3 text-right">
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                onClick={() => saveUserRole(u)}
+                                            >
+                                                Simpan Role
+                                            </Button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </CardContent>
+            </Card>
 
             {/* Tautan Khusus Pendaftaran Anggota YOTA */}
             <Card className="mb-6 border-[#144D29]/20 bg-[#E9F5EE]/50">

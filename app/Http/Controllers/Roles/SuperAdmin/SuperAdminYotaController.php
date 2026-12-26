@@ -61,6 +61,26 @@ class SuperAdminYotaController extends Controller
                 'created_at' => $u->created_at?->toIso8601String(),
             ]);
 
+        $allUsers = User::query()
+            ->with('roles')
+            ->orderBy('name')
+            ->get(['id', 'name', 'email', 'yota_id', 'phone', 'membership_status', 'membership_type', 'created_at'])
+            ->map(fn (User $u) => [
+                'id' => $u->id,
+                'name' => $u->name,
+                'email' => $u->email,
+                'yota_id' => $u->yota_id,
+                'role' => $u->primaryRoleName() ?? '',
+                'role_label' => RoleName::tryFrom((string) $u->primaryRoleName())?->label() ?? ($u->primaryRoleName() ?? 'Belum ada role'),
+                'membership_status' => $u->membership_status?->value ?? 'active',
+                'membership_type' => $u->membership_type ?? 'non_member',
+            ]);
+
+        $roleOptions = array_map(fn (RoleName $r) => [
+            'value' => $r->value,
+            'label' => $r->label(),
+        ], RoleName::cases());
+
         return Inertia::render('roles/super-admin/YotaManagement', [
             'registrationLink' => url('/register/yota-member'),
             'projects' => $projects->map(fn (Project $p) => [
@@ -72,7 +92,35 @@ class SuperAdminYotaController extends Controller
             ]),
             'joinRequests' => $joinRequests,
             'volunteers' => $volunteers,
+            'allUsers' => $allUsers,
+            'roleOptions' => $roleOptions,
         ]);
+    }
+
+    public function updateUserRole(Request $request, User $user): RedirectResponse
+    {
+        $allowedRoles = array_map(fn (RoleName $r) => $r->value, RoleName::cases());
+
+        $validated = $request->validate([
+            'role_name' => ['required', Rule::in($allowedRoles)],
+            'membership_status' => ['required', Rule::in(['active', 'pending_approval', 'suspended', 'inactive'])],
+        ]);
+
+        $user->syncRoles([$validated['role_name']]);
+        $user->update(['membership_status' => $validated['membership_status']]);
+        $user->organizationMember?->update(['status' => $validated['membership_status']]);
+
+        $roleLabel = RoleName::tryFrom($validated['role_name'])?->label() ?? $validated['role_name'];
+
+        $this->auditLog->record(
+            action: 'user.role.updated',
+            actor: $request->user(),
+            subject: $user,
+            description: "Super Admin mengubah role {$user->email} menjadi {$roleLabel} (status: {$validated['membership_status']})",
+            request: $request,
+        );
+
+        return back()->with('success', "Role {$user->name} berhasil diubah menjadi {$roleLabel}.");
     }
 
     public function updateProjectRedeem(Request $request, Project $project): RedirectResponse

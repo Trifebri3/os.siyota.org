@@ -1,1 +1,0 @@
-export{default}from"./Index-WIYA2wYy.js";

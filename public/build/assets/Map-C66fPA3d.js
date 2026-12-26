@@ -1,1 +1,0 @@
-export{default}from"./Index-ZOTq62iM.js";
