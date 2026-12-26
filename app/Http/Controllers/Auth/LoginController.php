@@ -19,14 +19,12 @@ class LoginController extends Controller
     {
         return Inertia::render('Auth/Login', [
             'googleConfigured' => filled(config('services.google.client_id')),
-            'allowLocalBootstrap' => app()->environment(['local', 'testing']),
+            'allowPasswordLogin' => true,
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
-        abort_unless(app()->environment(['local', 'testing']), 403, 'Password sign-in is disabled outside local development.');
-
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
@@ -34,7 +32,7 @@ class LoginController extends Controller
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             return back()->withErrors([
-                'email' => 'Invalid credentials. Remember that Social Project OS is invitation-only.',
+                'email' => 'Email atau kata sandi tidak sesuai.',
             ]);
         }
 

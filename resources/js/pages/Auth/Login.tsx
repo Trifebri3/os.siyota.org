@@ -9,10 +9,10 @@ import type { SharedPageProps } from '@/types';
 
 interface Props {
     googleConfigured: boolean;
-    allowLocalBootstrap: boolean;
+    allowPasswordLogin?: boolean;
 }
 
-export default function Login({ googleConfigured, allowLocalBootstrap }: Props) {
+export default function Login({ allowPasswordLogin = true }: Props) {
     const { errors } = usePage<SharedPageProps>().props;
     const { data, setData, post, processing } = useForm({
         email: '',
@@ -27,8 +27,8 @@ export default function Login({ googleConfigured, allowLocalBootstrap }: Props) 
 
     return (
         <OnboardingLayout
-            title="Masuk ke Social Project OS"
-            subtitle="Akses khusus undangan (Invitation-Only) untuk anggota, pengurus, dan mitra terverifikasi."
+            title="Masuk ke YOTA OS"
+            subtitle="Akses khusus tim, pengurus, advisor, dan mitra terverifikasi."
         >
             <Head title="Masuk" />
 
@@ -41,36 +41,18 @@ export default function Login({ googleConfigured, allowLocalBootstrap }: Props) 
                         </div>
                     )}
 
-                    <div className="rounded-xl border border-[#6B8E78]/30 bg-[#E9F5EE] p-3.5 text-xs text-[#144D29]">
-                        <strong>Akses Khusus Undangan:</strong> Pendaftaran publik ditutup.
-                        Anggota baru wajib membuka tautan undangan dari email sebelum masuk menggunakan akun Google.
-                    </div>
-
                     <a
                         href="/auth/yota/redirect"
                         className="flex h-11 w-full items-center justify-center gap-2.5 rounded-full bg-[#144D29] px-5 text-sm font-semibold text-white shadow-sm shadow-[#144D29]/20 transition-colors hover:bg-[#0D381E]"
                     >
                         <Lock className="h-4 w-4" />
-                        Masuk / Daftar dengan Google (YOTA ID)
+                        Masuk dengan Google (YOTA ID)
                     </a>
 
-                    <a
-                        href="/auth/google/redirect"
-                        className="flex h-10 w-full items-center justify-center gap-2 rounded-full border border-[#144D29]/25 bg-white px-5 text-xs font-medium text-[#144D29] transition-colors hover:bg-[#F4F6F3]"
-                    >
-                        Lanjutkan dengan Google (Direct OS)
-                    </a>
-
-                    {!googleConfigured && (
-                        <p className="text-center text-xs text-amber-700">
-                            Kredensial Google OAuth belum diatur di file <code>.env</code>.
-                        </p>
-                    )}
-
-                    {allowLocalBootstrap && (
+                    {allowPasswordLogin && (
                         <div className="border-t border-gray-100 pt-5">
-                            <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#526058]">
-                                Masuk Mode Pengembangan Lokal
+                            <p className="mb-3 text-center text-xs font-semibold uppercase tracking-wider text-[#526058]">
+                                atau Masuk dengan Email &amp; Kata Sandi
                             </p>
                             <form onSubmit={handleLocalSubmit} className="space-y-3.5">
                                 <div>
@@ -80,7 +62,7 @@ export default function Login({ googleConfigured, allowLocalBootstrap }: Props) 
                                         type="email"
                                         value={data.email}
                                         onChange={(e) => setData('email', e.target.value)}
-                                        placeholder="admin@socialproject.local"
+                                        placeholder="nama@siyota.org"
                                         required
                                     />
                                 </div>
@@ -101,7 +83,7 @@ export default function Login({ googleConfigured, allowLocalBootstrap }: Props) 
                                     className="w-full"
                                     disabled={processing}
                                 >
-                                    {processing ? 'Sedang masuk...' : 'Masuk (Lokal)'}
+                                    {processing ? 'Sedang masuk...' : 'Masuk ke YOTA OS'}
                                 </Button>
                             </form>
                         </div>

@@ -1,1 +1,0 @@
-export{default}from"./Index-f1f2sPN3.js";

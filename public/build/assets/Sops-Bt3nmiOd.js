@@ -1,1 +1,0 @@
-export{default}from"./Index-Cs4ARY7d.js";
