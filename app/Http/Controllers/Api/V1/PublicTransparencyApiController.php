@@ -21,7 +21,7 @@ class PublicTransparencyApiController extends Controller
 
         return response()->json([
             'success' => true,
-            'source' => 'os.siyota.org',
+            'source' => 'os.siyota.or.id',
             'data' => $this->transparency->buildPayload(),
         ]);
     }
@@ -42,7 +42,7 @@ class PublicTransparencyApiController extends Controller
 
         return response()->json([
             'success' => true,
-            'source' => 'os.siyota.org',
+            'source' => 'os.siyota.or.id',
             'data' => [
                 'project' => $project,
                 'publicSites' => $sites,

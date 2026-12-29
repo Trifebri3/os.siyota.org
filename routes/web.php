@@ -50,7 +50,7 @@ require __DIR__.'/roles/partner.php';
 Route::get('/member/verify/{qrToken}', [MemberQrVerifyController::class, 'show'])
     ->name('member.qr.verify');
 
-// OIDC Back-Channel Logout (called server-to-server by Keycloak id.siyota.org)
+// OIDC Back-Channel Logout (called server-to-server by Keycloak id.siyota.or.id)
 Route::post('/auth/backchannel-logout', [KeycloakOidcController::class, 'backchannelLogout'])
     ->name('auth.yota.backchannel-logout');
 

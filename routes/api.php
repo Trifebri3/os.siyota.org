@@ -11,7 +11,7 @@ Route::prefix('v1')->group(function () {
         'version' => '1.0.0-phase1',
     ]));
 
-    // Whitelisted Public Transparency & Impact Sync API for siyota.org
+    // Whitelisted Public Transparency & Impact Sync API for siyota.or.id
     Route::middleware('throttle:60,1')->prefix('public')->group(function () {
         Route::get('/transparency', [PublicTransparencyApiController::class, 'index']);
         Route::get('/projects/{code}', [PublicTransparencyApiController::class, 'showProject']);

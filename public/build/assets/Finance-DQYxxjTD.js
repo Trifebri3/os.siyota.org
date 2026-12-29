@@ -1,1 +1,0 @@
-export{default}from"./Index-Day4Xq1I.js";

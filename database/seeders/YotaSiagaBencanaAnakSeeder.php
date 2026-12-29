@@ -46,7 +46,7 @@ class YotaSiagaBencanaAnakSeeder extends Seeder
         $org->update([
             'name' => 'YOTA Adiwidya Center',
             'legal_name' => 'Yayasan Yota Wujudkan Asa',
-            'email' => 'contact@siyota.org',
+            'email' => 'contact@siyota.or.id',
         ]);
 
         $agreement = MembershipAgreement::where('organization_id', $org->id)
@@ -57,7 +57,7 @@ class YotaSiagaBencanaAnakSeeder extends Seeder
         $teamSpecs = [
             'admin' => [
                 'name' => 'Admin YOTA',
-                'email' => 'hello@siyota.org',
+                'email' => 'hello@siyota.or.id',
                 'yota_id' => 'YT-000000',
                 'password' => '12344321',
                 'member_code' => 'YOTA-ADMIN-01',
@@ -77,7 +77,7 @@ class YotaSiagaBencanaAnakSeeder extends Seeder
             ],
             'eva' => [
                 'name' => 'Eva Salsabila',
-                'email' => 'eva.salsabila@siyota.org',
+                'email' => 'eva.salsabila@siyota.or.id',
                 'yota_id' => 'YT-000101',
                 'member_code' => 'YOTA-YSBA-02',
                 'job_title' => 'Project Officer · Bidang 1: Project Management',
@@ -86,7 +86,7 @@ class YotaSiagaBencanaAnakSeeder extends Seeder
             ],
             'nasya' => [
                 'name' => 'Nasya Aulia Rahma',
-                'email' => 'nasya.aulia@siyota.org',
+                'email' => 'nasya.aulia@siyota.or.id',
                 'yota_id' => 'YT-000102',
                 'member_code' => 'YOTA-YSBA-03',
                 'job_title' => 'Program Leader · Bidang 2: Education & Learning Development',
@@ -95,7 +95,7 @@ class YotaSiagaBencanaAnakSeeder extends Seeder
             ],
             'shandy' => [
                 'name' => 'Shandy M Yusuf',
-                'email' => 'shandy.yusuf@siyota.org',
+                'email' => 'shandy.yusuf@siyota.or.id',
                 'yota_id' => 'YT-000103',
                 'member_code' => 'YOTA-YSBA-04',
                 'job_title' => 'Program Leader · Bidang 3: Technology & Product Development',
@@ -104,7 +104,7 @@ class YotaSiagaBencanaAnakSeeder extends Seeder
             ],
             'rifki' => [
                 'name' => 'Rifki Ilhami Fauzi',
-                'email' => 'rifki.ilhami@siyota.org',
+                'email' => 'rifki.ilhami@siyota.or.id',
                 'yota_id' => 'YT-000104',
                 'member_code' => 'YOTA-YSBA-05',
                 'job_title' => 'Program Leader · Bidang 4: Community Engagement & Field Implementation',
@@ -615,7 +615,7 @@ class YotaSiagaBencanaAnakSeeder extends Seeder
             }
         }
 
-        // 9. 4 Titik Lokasi Implementasi Publik (Peta Transparansi OS & siyota.org)
+        // 9. 4 Titik Lokasi Implementasi Publik (Peta Transparansi OS & siyota.or.id)
         $sites = [
             ['SD Pilot Baleendah (Kab. Bandung)', 'edu', 'rifki', 'Kelurahan Baleendah, Kecamatan Baleendah, Kabupaten Bandung, Jawa Barat', -7.0052, 107.6305, 167],
             ['SD Pilot Andir (Kab. Bandung)', 'edu', 'rifki', 'Kelurahan Andir, Kecamatan Baleendah, Kabupaten Bandung, Jawa Barat', -7.0014, 107.6198, 167],
@@ -642,7 +642,7 @@ class YotaSiagaBencanaAnakSeeder extends Seeder
             );
         }
 
-        // 10. Cerita Dampak Publik (Transparansi OS & siyota.org)
+        // 10. Cerita Dampak Publik (Transparansi OS & siyota.or.id)
         ImpactStory::updateOrCreate(
             ['project_id' => $project->id, 'title' => 'Peluncuran Strategi HCCD Express 20: YOTA Siaga Bencana Anak'],
             [

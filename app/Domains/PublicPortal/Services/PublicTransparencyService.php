@@ -18,7 +18,7 @@ class PublicTransparencyService
 
     /**
      * Build strictly whitelisted public transparency payload shared by
-     * both the Inertia portal and the JSON API consumed by siyota.org.
+     * both the Inertia portal and the JSON API consumed by siyota.or.id.
      *
      * @return array<string, mixed>
      */

@@ -37,12 +37,12 @@ class OrganizationSeeder extends Seeder
         );
 
         $admin = User::updateOrCreate(
-            ['email' => 'hello@siyota.org'],
+            ['email' => 'hello@siyota.or.id'],
             [
                 'name' => 'Admin YOTA',
                 'password' => Hash::make('12344321'),
-                'qr_token' => User::where('email', 'hello@siyota.org')->value('qr_token')
-                    ?? hash('sha256', Str::uuid()->toString().'hello@siyota.org'),
+                'qr_token' => User::where('email', 'hello@siyota.or.id')->value('qr_token')
+                    ?? hash('sha256', Str::uuid()->toString().'hello@siyota.or.id'),
                 'membership_status' => MembershipStatus::Active,
                 'email_verified_at' => now(),
             ]

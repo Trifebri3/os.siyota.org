@@ -16,7 +16,7 @@ class PublicTransparencyApiTest extends TestCase
         $this->getJson('/api/v1/public/transparency')
             ->assertOk()
             ->assertJsonPath('success', true)
-            ->assertJsonPath('source', 'os.siyota.org')
+            ->assertJsonPath('source', 'os.siyota.or.id')
             ->assertJsonStructure([
                 'success',
                 'source',

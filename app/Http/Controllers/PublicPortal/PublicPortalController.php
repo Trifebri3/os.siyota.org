@@ -34,7 +34,7 @@ class PublicPortalController extends Controller
             'published_at' => $validated['publication_status'] === 'published' ? now() : null,
         ]);
 
-        // Notify siyota.org to immediately refresh its cached transparency snapshot
+        // Notify siyota.or.id to immediately refresh its cached transparency snapshot
         $webhookUrl = (string) config('yota.public_sync_webhook_url', '');
         if ($webhookUrl !== '') {
             try {
@@ -42,7 +42,7 @@ class PublicPortalController extends Controller
                     ->withHeaders(['X-YOTA-SYNC-SECRET' => (string) config('yota.public_sync_secret', '')])
                     ->post($webhookUrl, ['event' => 'project.publication.updated', 'project_code' => $project->code]);
             } catch (Throwable) {
-                // Non-blocking: siyota.org will also auto-refresh on cache TTL
+                // Non-blocking: siyota.or.id will also auto-refresh on cache TTL
             }
         }
 

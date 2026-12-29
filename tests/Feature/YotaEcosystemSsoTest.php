@@ -27,7 +27,7 @@ class YotaEcosystemSsoTest extends TestCase
     public function test_yota_sso_callback_syncs_core_identity_and_links_existing_os_user(): void
     {
         $existing = User::factory()->create([
-            'email' => 'pm@siyota.org',
+            'email' => 'pm@siyota.or.id',
             'name' => 'Old Name',
         ]);
 
@@ -39,7 +39,7 @@ class YotaEcosystemSsoTest extends TestCase
             '*/protocol/openid-connect/userinfo' => Http::response([
                 'sub' => 'kc-sub-os-124',
                 'name' => 'Raka Pratama',
-                'email' => 'pm@siyota.org',
+                'email' => 'pm@siyota.or.id',
                 'email_verified' => true,
             ], 200),
             '*/api/v1/users' => Http::response([
@@ -48,7 +48,7 @@ class YotaEcosystemSsoTest extends TestCase
                     'id' => '01950000-0000-7000-9000-000000000124',
                     'yota_id' => 'YT-000124',
                     'full_name' => 'Raka Pratama',
-                    'email' => 'pm@siyota.org',
+                    'email' => 'pm@siyota.or.id',
                     'account_status' => 'active',
                 ],
             ], 200),

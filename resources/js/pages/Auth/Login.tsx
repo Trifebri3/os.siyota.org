@@ -62,7 +62,7 @@ export default function Login({ allowPasswordLogin = true }: Props) {
                                         type="email"
                                         value={data.email}
                                         onChange={(e) => setData('email', e.target.value)}
-                                        placeholder="nama@siyota.org"
+                                        placeholder="nama@siyota.or.id"
                                         required
                                     />
                                 </div>
