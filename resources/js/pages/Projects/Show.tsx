@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { FolderOpen, Globe, Layers, Lock, Plus, Users } from 'lucide-react';
+import { FolderOpen, Globe, Layers, Lock, Newspaper, Plus, RefreshCw, Users } from 'lucide-react';
 import { AppLayout } from '@/layouts/AppLayout';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -73,6 +73,38 @@ export default function ProjectShow({
     users: UserOption[];
 }) {
     const [showProgramForm, setShowProgramForm] = React.useState(false);
+    const [showArticleForm, setShowArticleForm] = React.useState(false);
+    const [syncingWeb, setSyncingWeb] = React.useState(false);
+
+    const articleForm = useForm({
+        title: `${project.name} — Laporan Progres & Dampak Lapangan`,
+        type: 'kegiatan_yota',
+        description: project.objectives ?? project.description ?? '',
+        content: project.description ?? '',
+        banner_url: '',
+    });
+
+    const syncProjectToWeb = () => {
+        setSyncingWeb(true);
+        router.post(
+            `/projects/${project.id}/sync-web`,
+            {},
+            {
+                preserveScroll: true,
+                onFinish: () => setSyncingWeb(false),
+            },
+        );
+    };
+
+    const submitArticleToWeb = (e: React.FormEvent) => {
+        e.preventDefault();
+        articleForm.post(`/projects/${project.id}/publish-article`, {
+            preserveScroll: true,
+            onSuccess: () => {
+                setShowArticleForm(false);
+            },
+        });
+    };
 
     const programForm = useForm({
         code: '',
@@ -383,6 +415,106 @@ export default function ProjectShow({
                                     />
                                     <Button type="submit" variant="secondary" size="sm" className="w-full">
                                         Add Phase
+                                    </Button>
+                                </form>
+                            )}
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2">
+                                <Globe className="h-4 w-4 text-[#144D29]" />
+                                Sinkronisasi ke SIYOTA.OR.ID
+                            </CardTitle>
+                            <CardDescription>
+                                Kirim progres status, data dampak, atau publikasikan artikel proyek langsung ke website utama tanpa input ulang.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-3">
+                            <div className="flex flex-col gap-2">
+                                <Button
+                                    type="button"
+                                    variant="primary"
+                                    size="sm"
+                                    className="w-full"
+                                    disabled={syncingWeb}
+                                    onClick={syncProjectToWeb}
+                                >
+                                    <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${syncingWeb ? 'animate-spin' : ''}`} />
+                                    {syncingWeb ? 'Menyinkronkan...' : 'Sinkronkan Status & Dampak ke Web'}
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="secondary"
+                                    size="sm"
+                                    className="w-full"
+                                    onClick={() => setShowArticleForm((v) => !v)}
+                                >
+                                    <Newspaper className="mr-1.5 h-3.5 w-3.5" />
+                                    {showArticleForm ? 'Tutup Form Artikel' : 'Tulis & Publish Artikel ke SIYOTA.OR.ID'}
+                                </Button>
+                            </div>
+
+                            {showArticleForm && (
+                                <form onSubmit={submitArticleToWeb} className="space-y-3 border-t border-gray-100 pt-3">
+                                    <div>
+                                        <Label>Judul Artikel</Label>
+                                        <Input
+                                            value={articleForm.data.title}
+                                            onChange={(e) => articleForm.setData('title', e.target.value)}
+                                            required
+                                        />
+                                    </div>
+                                    <div>
+                                        <Label>Kategori</Label>
+                                        <select
+                                            className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm"
+                                            value={articleForm.data.type}
+                                            onChange={(e) => articleForm.setData('type', e.target.value)}
+                                        >
+                                            <option value="kegiatan_yota">Kegiatan YOTA</option>
+                                            <option value="berita_resmi">Berita Resmi</option>
+                                            <option value="edukasi">Edukasi</option>
+                                            <option value="lingkungan">Lingkungan</option>
+                                            <option value="bencana">Kebencanaan</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <Label>Ringkasan Singkat (SEO / Google News)</Label>
+                                        <Textarea
+                                            rows={2}
+                                            value={articleForm.data.description}
+                                            onChange={(e) => articleForm.setData('description', e.target.value)}
+                                            required
+                                        />
+                                    </div>
+                                    <div>
+                                        <Label>Isi Artikel Lengkap</Label>
+                                        <Textarea
+                                            rows={5}
+                                            value={articleForm.data.content}
+                                            onChange={(e) => articleForm.setData('content', e.target.value)}
+                                            required
+                                        />
+                                    </div>
+                                    <div>
+                                        <Label>URL Foto Cover (Opsional)</Label>
+                                        <Input
+                                            type="url"
+                                            placeholder="https://..."
+                                            value={articleForm.data.banner_url}
+                                            onChange={(e) => articleForm.setData('banner_url', e.target.value)}
+                                        />
+                                    </div>
+                                    <Button
+                                        type="submit"
+                                        variant="primary"
+                                        size="sm"
+                                        className="w-full"
+                                        disabled={articleForm.processing}
+                                    >
+                                        {articleForm.processing ? 'Mempublikasikan...' : 'Publish Langsung ke SIYOTA.OR.ID'}
                                     </Button>
                                 </form>
                             )}

@@ -205,8 +205,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/map', [GeospatialController::class, 'index'])->name('map.index');
         Route::post('/map/sites', [GeospatialController::class, 'storeSite'])->name('map.sites.store');
 
-        // Phase 7: Public Publishing, 17-Section Final Report Generator & Notifications
+        // Phase 7: Public Publishing, Live Sync to SIYOTA.OR.ID, 17-Section Final Report Generator & Notifications
         Route::post('/projects/{project}/publish', [PublicPortalController::class, 'publishProject'])->name('projects.publish');
+        Route::post('/projects/{project}/sync-web', [PublicPortalController::class, 'syncProjectToWeb'])->name('projects.sync-web');
+        Route::post('/projects/{project}/publish-article', [PublicPortalController::class, 'publishArticleToWeb'])->name('projects.publish-article');
 
         Route::get('/final-reports', [FinalReportController::class, 'index'])->name('final-reports.index');
         Route::post('/final-reports/generate', [FinalReportController::class, 'generate'])->name('final-reports.generate');
