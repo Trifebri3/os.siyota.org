@@ -171,7 +171,7 @@ class PublicTransparencyService
             $carbonTotals['avoided_tonnes'] += $c['avoided_tonnes'];
         }
 
-        return [
+        return $this->redactMonetaryRecursive([
             'organizationProfile' => $organization ? [
                 'name' => $organization->name,
                 'tagline' => $organization->tagline,
@@ -196,7 +196,28 @@ class PublicTransparencyService
                 'avoided_tonnes' => round($carbonTotals['avoided_tonnes'], 4),
             ],
             'synced_at' => now()->toIso8601String(),
-        ];
+        ]);
+    }
+
+    private function redactMonetaryRecursive(mixed $value): mixed
+    {
+        if (is_array($value)) {
+            foreach ($value as $k => $v) {
+                $value[$k] = $this->redactMonetaryRecursive($v);
+            }
+
+            return $value;
+        }
+
+        if (is_string($value) && $value !== '') {
+            return preg_replace(
+                '/(?:[≤≥<>~≈]*\s*(?:Rp\.?|IDR|USD|\$)\s*[0-9][0-9.,]*(?:\s*(?:juta|miliar|milyar|ribu|rb|jt|k|m|b))?)/iu',
+                '[nominal disensor]',
+                $value
+            ) ?? $value;
+        }
+
+        return $value;
     }
 
     private function absoluteUrl(?string $url): ?string
